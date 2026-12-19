@@ -1,0 +1,57 @@
+name: Gravion Bot
+
+# Copy to .github/workflows/gravion-bot.yml in the target repository.
+#
+# SECURITY (pull_request_target): this event runs with a write token in the
+# base repository. Never add a checkout of the pull request head/fork and
+# never run contributor build or test scripts in this job. Gravion Bot only
+# calls GitHub APIs and reads bounded diffs through the API.
+#
+# Known limitation (observed Dec 2026): some public repositories see
+# pull_request_target runs blocked/failing at startup. Keep the scheduled
+# sweep below as the fallback; it greets/labels/thanks with a delay instead
+# of the bot silently doing nothing.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: gravion-bot-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      actions: read
+    steps:
+      # Production: pin to an immutable full commit SHA of a reviewed
+      # release, e.g. uses: gravion-ux/gravionbot@<40-char-commit-sha>
+      # A tag or @main can move; a full SHA cannot. Public composite
+      # Action: no cross-repository checkout or PAT required.
+      - name: Run Gravion Bot
+        uses: gravion-ux/gravionbot@1d7548187c48730aa5c184fd0e4bb5eba8252915
+        with:
+          ai-api-key: ${{ secrets.GRAVION_AI_API_KEY }}
+          ai-model: ${{ vars.GRAVION_AI_MODEL }}
+          ai-verifier-model: ${{ vars.GRAVION_AI_VERIFIER_MODEL }}
+          ai-api-base-url: ${{ vars.GRAVION_AI_API_BASE_URL }}
+          allow-owner: 'false'
