@@ -48,7 +48,7 @@ jobs:
       # A tag or @main can move; a full SHA cannot. Public composite
       # Action: no cross-repository checkout or PAT required.
       - name: Run Gravion Bot
-        uses: gravion-ux/gravionbot@1d7548187c48730aa5c184fd0e4bb5eba8252915
+        uses: gravion-ux/gravionbot@2d53039ab77328d7beec2e6e7a6494275eb5a6a1
         with:
           ai-api-key: ${{ secrets.GRAVION_AI_API_KEY }}
           ai-model: ${{ vars.GRAVION_AI_MODEL }}
